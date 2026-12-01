@@ -1,0 +1,25 @@
+<section class="subhero">
+  <span class="etiqueta">MediCare / Confirmación</span>
+  <h1>Reserva confirmada</h1>
+  <p>Pago simulado: no se realizó ningún cobro.</p>
+</section>
+
+<section class="contenido registro-contenido" aria-labelledby="titulo-confirmacion">
+  <div class="panel-registro">
+    <h2 id="titulo-confirmacion">Detalle de tu reserva</h2>
+    <div *ngIf="reserva; else sinReserva">
+      <p class="mb-1"><strong>Especialidad:</strong> {{ reserva.especialidad }}</p>
+      <p class="mb-1"><strong>Profesional:</strong> {{ reserva.especialista }}</p>
+      <p class="mb-1"><strong>Fecha:</strong> {{ reserva.fecha }} a las {{ reserva.hora }}</p>
+      <p class="mb-1"><strong>Valor pagado (simulado):</strong> {{ moneda(reserva.valor) }}</p>
+      <p class="mb-0"><strong>Estado:</strong> {{ reserva.estado }}</p>
+    </div>
+    <ng-template #sinReserva>
+      <p>No se encontró una reserva reciente. <a routerLink="/reservas">Reservar una hora</a>.</p>
+    </ng-template>
+    <div class="d-flex gap-3 flex-wrap mt-4">
+      <a class="btn btn-warning fw-bold" routerLink="/historial">Ver historial</a>
+      <a class="btn btn-outline-secondary" routerLink="/reservas">Volver a reservas</a>
+    </div>
+  </div>
+</section>

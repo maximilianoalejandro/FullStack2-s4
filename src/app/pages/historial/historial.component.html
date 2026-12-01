@@ -1,0 +1,46 @@
+<section class="subhero">
+  <a class="volver" routerLink="/">← Volver al inicio</a>
+  <span class="etiqueta">MediCare / Historial</span>
+  <h1>{{ sesion.esMedico ? 'Historial de atenciones' : 'Mi historial' }}</h1>
+  <p>{{ sesion.esMedico ? 'Como médico ves todas las reservas agendadas en el centro.' : 'Tus reservas y atenciones.' }}</p>
+</section>
+
+<section class="contenido registro-contenido" aria-labelledby="titulo-historial">
+  <div class="panel-registro">
+    <h2 id="titulo-historial">{{ sesion.esMedico ? 'Atenciones' : 'Mis reservas' }}</h2>
+    <label for="filtroEstado" class="form-label fw-semibold">Mostrar</label>
+    <select id="filtroEstado" class="form-select mb-3" [(ngModel)]="filtro">
+      <option value="todas">Todas</option>
+      <option value="proximas">Próximas</option>
+      <option value="pasadas">Pasadas</option>
+    </select>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <caption class="visually-hidden">Historial de reservas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Hora</th>
+            <th scope="col">Especialidad</th>
+            <th scope="col">{{ sesion.esMedico ? 'Paciente' : 'Profesional' }}</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of registros">
+            <td>{{ r.fecha }}</td>
+            <td>{{ r.hora }}</td>
+            <td>{{ r.especialidad }}</td>
+            <td>{{ sesion.esMedico ? (r.paciente || r.correo) : r.especialista }}</td>
+            <td>{{ moneda(r.valor) }}</td>
+            <td>{{ r.estado }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p *ngIf="registros.length === 0" class="mb-0">No hay registros para este filtro.</p>
+    <p *ngIf="registros.length > 0" class="mb-0 text-muted">{{ registros.length }} registro(s).</p>
+  </div>
+</section>

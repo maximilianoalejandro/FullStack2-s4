@@ -1,0 +1,142 @@
+<section class="subhero">
+  <a class="volver" routerLink="/">← Volver al inicio</a>
+  <span class="etiqueta">MediCare / Administración</span>
+  <h1>Panel del médico</h1>
+  <p>Mantenedores de profesionales, pacientes y usuarios. Los datos se guardan en este navegador.</p>
+</section>
+
+<section class="contenido registro-contenido">
+  <!-- Profesionales -->
+  <div class="panel-registro" aria-labelledby="titulo-prof">
+    <h2 id="titulo-prof">Profesionales</h2>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <caption class="visually-hidden">Profesionales del centro</caption>
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Especialidad</th><th scope="col">Valor</th><th scope="col">Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of profesionales">
+            <td>{{ p.id }}</td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.especialidad }}</td>
+            <td>{{ moneda(p.valor) }}</td>
+            <td class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="editarProfesional(p)">Editar</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarProfesional(p)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h5 mt-4">{{ editandoProfesional === null ? 'Agregar profesional' : 'Editar profesional' }}</h3>
+    <form [formGroup]="formProfesional" (ngSubmit)="guardarProfesional()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="prof_nombre" class="form-label fw-semibold">Nombre *</label>
+          <input id="prof_nombre" class="form-control" formControlName="nombre" autocomplete="off"
+                 [class.is-invalid]="invalido('formProfesional', 'nombre')">
+          <div *ngIf="invalido('formProfesional', 'nombre')" class="text-danger small mt-1">
+            <span *ngIf="tieneError('formProfesional', 'nombre', 'maxlength'); else nombreOblig">Máximo 60 caracteres.</span>
+            <ng-template #nombreOblig>El nombre es obligatorio.</ng-template>
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="prof_especialidad" class="form-label fw-semibold">Especialidad *</label>
+          <select id="prof_especialidad" class="form-select" formControlName="especialidad"
+                  [class.is-invalid]="invalido('formProfesional', 'especialidad')">
+            <option value="">Selecciona una especialidad</option>
+            <option *ngFor="let e of especialidades" [value]="e.nombre">{{ e.nombre }}</option>
+          </select>
+          <div *ngIf="invalido('formProfesional', 'especialidad')" class="text-danger small mt-1">Elige una especialidad.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="prof_valor" class="form-label fw-semibold">Valor consulta *</label>
+          <input id="prof_valor" type="number" min="0" step="100" class="form-control" formControlName="valor"
+                 [class.is-invalid]="invalido('formProfesional', 'valor')">
+          <div *ngIf="invalido('formProfesional', 'valor')" class="text-danger small mt-1">
+            Ingresa un valor entre 0 y 1.000.000.
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-3 flex-wrap mt-3">
+        <button type="submit" class="btn btn-warning fw-bold">Guardar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="nuevoProfesional()">Nuevo</button>
+      </div>
+    </form>
+    <div class="estado-formulario mt-3" [class.error]="errProfesional" [class.exito]="!errProfesional && msgProfesional" role="status" aria-live="polite">{{ msgProfesional }}</div>
+  </div>
+
+  <!-- Pacientes -->
+  <div class="panel-registro mt-4" aria-labelledby="titulo-pac">
+    <h2 id="titulo-pac">Pacientes</h2>
+    <form [formGroup]="formPaciente" (ngSubmit)="guardarPaciente()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="pac_nombre" class="form-label fw-semibold">Nombre *</label>
+          <input id="pac_nombre" class="form-control" formControlName="nombre" autocomplete="off"
+                 [class.is-invalid]="invalido('formPaciente', 'nombre')">
+          <div *ngIf="invalido('formPaciente', 'nombre')" class="text-danger small mt-1">El nombre es obligatorio.</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label for="pac_correo" class="form-label fw-semibold">Correo *</label>
+          <input id="pac_correo" type="email" class="form-control" formControlName="correo" autocomplete="off"
+                 [class.is-invalid]="invalido('formPaciente', 'correo')">
+          <div *ngIf="invalido('formPaciente', 'correo')" class="text-danger small mt-1">Ingresa un correo válido.</div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-warning fw-bold mt-3">{{ editandoPaciente === null ? 'Agregar' : 'Guardar cambios' }}</button>
+    </form>
+    <div class="estado-formulario mt-3" [class.error]="errPaciente" [class.exito]="!errPaciente && msgPaciente" role="status" aria-live="polite">{{ msgPaciente }}</div>
+    <ul class="list-group mt-2" aria-label="Lista de pacientes">
+      <li *ngFor="let f of pacientes" class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <span>{{ f.nombre }} · {{ f.correo }}</span>
+        <span class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="editarFicha('pacientes', f)">Editar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarFicha('pacientes', f)">Eliminar</button>
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Usuarios -->
+  <div class="panel-registro mt-4" aria-labelledby="titulo-usu">
+    <h2 id="titulo-usu">Usuarios</h2>
+    <form [formGroup]="formUsuario" (ngSubmit)="guardarUsuario()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="usu_nombre" class="form-label fw-semibold">Nombre *</label>
+          <input id="usu_nombre" class="form-control" formControlName="nombre" autocomplete="off"
+                 [class.is-invalid]="invalido('formUsuario', 'nombre')">
+          <div *ngIf="invalido('formUsuario', 'nombre')" class="text-danger small mt-1">El nombre es obligatorio.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="usu_correo" class="form-label fw-semibold">Correo *</label>
+          <input id="usu_correo" type="email" class="form-control" formControlName="correo" autocomplete="off"
+                 [class.is-invalid]="invalido('formUsuario', 'correo')">
+          <div *ngIf="invalido('formUsuario', 'correo')" class="text-danger small mt-1">Ingresa un correo válido.</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="usu_rol" class="form-label fw-semibold">Rol</label>
+          <select id="usu_rol" class="form-select" formControlName="rol">
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-warning fw-bold mt-3">{{ editandoUsuario === null ? 'Agregar' : 'Guardar cambios' }}</button>
+    </form>
+    <div class="estado-formulario mt-3" [class.error]="errUsuario" [class.exito]="!errUsuario && msgUsuario" role="status" aria-live="polite">{{ msgUsuario }}</div>
+    <ul class="list-group mt-2" aria-label="Lista de usuarios">
+      <li *ngFor="let f of usuarios" class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <span>{{ f.nombre }} · {{ f.correo }} · {{ f.rol }}</span>
+        <span class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="editarFicha('usuarios', f)">Editar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarFicha('usuarios', f)">Eliminar</button>
+        </span>
+      </li>
+    </ul>
+  </div>
+
+  <button type="button" class="btn btn-outline-danger my-4" (click)="restablecer()">Restablecer datos de demostración</button>
+</section>

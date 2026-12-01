@@ -15,7 +15,14 @@
         <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
         <a *ngFor="let e of especialidades" class="nav-link"
            [routerLink]="['/especialidad', e.slug]" routerLinkActive="active">{{ e.nombre }}</a>
-        <a class="nav-link" routerLink="/registro" routerLinkActive="active">Registro</a>
+        <a *ngIf="!sesion.activa" class="nav-link" routerLink="/registro" routerLinkActive="active">Registro</a>
+        <a *ngIf="!sesion.activa" class="nav-link" routerLink="/login" routerLinkActive="active">Acceder</a>
+        <a *ngIf="sesion.esMedico" class="nav-link" routerLink="/admin" routerLinkActive="active">Administrar</a>
+        <a *ngIf="sesion.activa" class="nav-link" routerLink="/reservas" routerLinkActive="active">Reservas</a>
+        <a *ngIf="sesion.activa" class="nav-link" routerLink="/historial" routerLinkActive="active">Historial</a>
+        <a *ngIf="sesion.activa" class="nav-link" routerLink="/perfil" routerLinkActive="active">Mi perfil</a>
+        <span *ngIf="sesion.activa" class="nav-link" id="sesionActual">👤 {{ sesion.nombre }} ({{ sesion.rol }})</span>
+        <button *ngIf="sesion.activa" type="button" class="btn btn-outline-secondary btn-sm align-self-center" (click)="salir()">Salir</button>
       </div>
     </nav>
   </div>

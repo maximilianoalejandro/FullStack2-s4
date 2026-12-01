@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { SesionService } from '../../services/sesion.service';
 import {
   clavesCoinciden,
   edadMinima13,
@@ -11,6 +12,7 @@ import {
 
 // Formulario de registro reactivo (FormGroup + formControlName).
 // Todos los campos son obligatorios salvo la dirección.
+/** Registro de pacientes con formulario reactivo y validaciones. */
 @Component({
   imports: [NgIf, ReactiveFormsModule, RouterLink],
   selector: 'app-registro',
@@ -18,8 +20,12 @@ import {
   templateUrl: './registro.component.html',
 })
 export class Registro {
+  /** Constructor de formularios reactivos. */
   private readonly fb = inject(FormBuilder);
+  /** Servicio de sesión: guarda la cuenta nueva. */
+  private readonly sesion = inject(SesionService);
 
+  /** Formulario de registro. Todo es obligatorio salvo la dirección. */
   formulario = this.fb.nonNullable.group(
     {
       nombre: ['', [Validators.required]],
@@ -42,9 +48,12 @@ export class Registro {
     { validators: clavesCoinciden },
   );
 
+  /** `true` si el registro terminó bien. */
   enviado = false;
+  /** Mensaje de estado que se muestra bajo el formulario. */
   mensaje = '';
 
+  /** Valida el formulario y guarda la cuenta del paciente. */
   registrar(): void {
     if (this.formulario.invalid) {
       // Marca todos los campos para que aparezcan sus errores
@@ -53,11 +62,17 @@ export class Registro {
       this.mensaje = 'Revisa los campos marcados antes de enviar.';
       return;
     }
-    // No se guarda ni se envía a ningún lado: solo se muestra el resultado
+    const { nombre, correo, clave } = this.formulario.getRawValue();
+    if (!this.sesion.registrar(nombre, correo, clave)) {
+      this.enviado = false;
+      this.mensaje = 'Ese correo ya está registrado.';
+      return;
+    }
     this.enviado = true;
-    this.mensaje = 'Registro enviado correctamente (demostración).';
+    this.mensaje = 'Registro enviado correctamente. Ya puedes iniciar sesión con tu correo.';
   }
 
+  /** Vacía el formulario y el mensaje. */
   limpiar(): void {
     this.formulario.reset();
     this.enviado = false;

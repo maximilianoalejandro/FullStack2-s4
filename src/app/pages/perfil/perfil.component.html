@@ -1,0 +1,45 @@
+<section class="subhero">
+  <a class="volver" routerLink="/">← Volver al inicio</a>
+  <span class="etiqueta">MediCare / Mi perfil</span>
+  <h1>Mi perfil</h1>
+  <p>Correo: <strong>{{ sesion.correo }}</strong> · Rol: <strong>{{ sesion.rol }}</strong></p>
+</section>
+
+<section class="contenido registro-contenido" aria-labelledby="titulo-perfil">
+  <div class="panel-registro">
+    <h2 id="titulo-perfil">Modificar mis datos</h2>
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <label for="nombrePerfil" class="form-label fw-semibold">Nombre completo</label>
+          <input id="nombrePerfil" type="text" class="form-control" formControlName="nombre"
+                 autocomplete="name" [class.is-invalid]="invalido('nombre')">
+          <div *ngIf="invalido('nombre')" class="text-danger small mt-1">
+            <div *ngIf="tieneError('nombre', 'required') || tieneError('nombre', 'soloEspacios')">El nombre es obligatorio.</div>
+            <div *ngIf="tieneError('nombre', 'maxlength')">Debe tener como máximo 60 caracteres.</div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <label for="telefonoPerfil" class="form-label fw-semibold">Teléfono (opcional)</label>
+          <input id="telefonoPerfil" type="tel" class="form-control" formControlName="telefono"
+                 placeholder="+56 9 1234 5678" autocomplete="tel" [class.is-invalid]="invalido('telefono')">
+          <div *ngIf="invalido('telefono')" class="text-danger small mt-1">
+            Ingresa entre 8 y 15 dígitos. Puedes usar + al inicio.
+          </div>
+        </div>
+        <div class="col-12">
+          <label for="direccionPerfil" class="form-label fw-semibold">Dirección (opcional)</label>
+          <input id="direccionPerfil" type="text" class="form-control" formControlName="direccion"
+                 autocomplete="street-address" [class.is-invalid]="invalido('direccion')">
+          <div *ngIf="invalido('direccion')" class="text-danger small mt-1">
+            Debe tener como máximo 120 caracteres.
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-warning fw-bold mt-4">Guardar cambios</button>
+    </form>
+    <div class="estado-formulario mt-4" [class.exito]="guardado" role="status" aria-live="polite">
+      {{ mensaje }}
+    </div>
+  </div>
+</section>

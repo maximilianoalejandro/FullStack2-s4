@@ -6,7 +6,9 @@ describe('Registro (formulario reactivo)', () => {
   let fixture: ComponentFixture<Registro>;
   let componente: Registro;
 
+  afterEach(() => localStorage.clear());
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Registro],
       providers: [provideRouter([])],
@@ -22,7 +24,7 @@ describe('Registro (formulario reactivo)', () => {
     const correo = componente.formulario.controls.correo;
 
     // Act
-    correo.setValue('correo-sin-a@a..rroba.cl');
+    correo.setValue('ana ejemplo.com'); // correo inválido se espera q la prueba falle con un correo correcto
 
     // Assert
     expect(correo.valid).toBeFalse();

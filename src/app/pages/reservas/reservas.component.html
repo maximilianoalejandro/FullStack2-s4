@@ -1,0 +1,87 @@
+<section class="subhero">
+  <a class="volver" routerLink="/">← Volver al inicio</a>
+  <span class="etiqueta">MediCare / Reservas</span>
+  <h1>{{ sesion.esMedico ? 'Agenda de reservas' : 'Reservar una hora' }}</h1>
+  <p *ngIf="!sesion.esMedico">Elige especialidad, profesional, fecha y horario.</p>
+  <p *ngIf="sesion.esMedico">Como médico ves todas las reservas y puedes gestionarlas. También puedes crear una nueva.</p>
+</section>
+
+<section class="contenido registro-contenido" aria-labelledby="titulo-reserva">
+  <div class="panel-registro">
+    <h2 id="titulo-reserva">{{ editandoId === null ? 'Nueva reserva' : 'Modificar reserva #' + editandoId }}</h2>
+    <form [formGroup]="formulario" (ngSubmit)="confirmar()" novalidate>
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <label for="especialidad" class="form-label fw-semibold">Especialidad</label>
+          <select id="especialidad" class="form-select" formControlName="especialidad"
+                  [class.is-invalid]="invalido('especialidad')">
+            <option value="">Selecciona una especialidad</option>
+            <option *ngFor="let e of especialidades" [value]="e.nombre">{{ e.nombre }}</option>
+          </select>
+          <div *ngIf="invalido('especialidad')" class="text-danger small mt-1">Elige una especialidad.</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label for="especialista" class="form-label fw-semibold">Profesional</label>
+          <select id="especialista" class="form-select" formControlName="especialista"
+                  [class.is-invalid]="invalido('especialista')">
+            <option value="">{{ profesionales.length ? 'Selecciona un profesional' : 'Primero elige una especialidad' }}</option>
+            <option *ngFor="let p of profesionales" [value]="p.nombre">{{ p.nombre }} · {{ moneda(p.valor) }}</option>
+          </select>
+          <div *ngIf="invalido('especialista')" class="text-danger small mt-1">Elige un profesional.</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label for="fecha" class="form-label fw-semibold">Fecha</label>
+          <input id="fecha" type="date" class="form-control" formControlName="fecha" [min]="hoy"
+                 [class.is-invalid]="invalido('fecha')">
+          <div *ngIf="invalido('fecha')" class="text-danger small mt-1">
+            <div *ngIf="tieneError('fecha', 'required')">Elige una fecha.</div>
+            <div *ngIf="tieneError('fecha', 'fechaPasada')">No puedes elegir una fecha pasada.</div>
+            <div *ngIf="tieneError('fecha', 'domingo')">Los domingos no hay atención.</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label for="hora" class="form-label fw-semibold">Horario disponible</label>
+          <select id="hora" class="form-select" formControlName="hora" [class.is-invalid]="invalido('hora')">
+            <option value="">{{ horasDisponibles.length ? 'Selecciona un horario' : 'Elige profesional y fecha' }}</option>
+            <option *ngFor="let h of horasDisponibles" [value]="h">{{ h }}</option>
+          </select>
+          <div *ngIf="invalido('hora')" class="text-danger small mt-1">Elige un horario disponible.</div>
+        </div>
+        <div class="col-12">
+          <p class="mb-0">Valor de la consulta: <strong>{{ valor ? moneda(valor) : '—' }}</strong></p>
+        </div>
+      </div>
+      <div class="d-flex gap-3 flex-wrap mt-4">
+        <button type="submit" class="btn btn-warning fw-bold">
+          {{ editandoId === null ? 'Confirmar y pagar (demo)' : 'Guardar cambios' }}
+        </button>
+        <button *ngIf="editandoId !== null" type="button" class="btn btn-outline-secondary" (click)="cancelarEdicion()">
+          Cancelar edición
+        </button>
+      </div>
+    </form>
+    <div class="estado-formulario mt-4" [class.error]="hayError" [class.exito]="!hayError && mensaje" role="status" aria-live="polite">
+      {{ mensaje }}
+    </div>
+  </div>
+
+  <div class="panel-registro mt-4">
+    <h2>{{ sesion.esMedico ? 'Todas las reservas' : 'Mis reservas' }}</h2>
+    <p *ngIf="lista.length === 0">{{ sesion.esMedico ? 'No hay reservas registradas.' : 'Todavía no tienes reservas.' }}</p>
+    <ul class="list-group" *ngIf="lista.length > 0">
+      <li *ngFor="let r of lista" class="list-group-item d-flex justify-content-between align-items-start gap-2 flex-wrap">
+        <div>
+          <div>{{ r.fecha }} {{ r.hora }} · {{ r.especialidad }}</div>
+          <div class="text-muted">
+            {{ sesion.esMedico ? 'Paciente: ' + (r.paciente || r.correo) : 'Profesional: ' + r.especialista }} · {{ moneda(r.valor) }}
+          </div>
+          <span class="badge text-bg-success">{{ r.estado }}</span>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="editar(r)">Modificar</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(r)">Eliminar</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>

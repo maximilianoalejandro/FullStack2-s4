@@ -1,0 +1,27 @@
+<section class="subhero">
+  <a class="volver" routerLink="/login">← Volver al acceso</a>
+  <span class="etiqueta">MediCare / Recuperar</span>
+  <h1>Recuperar contraseña</h1>
+  <p>Ingresa tu correo y te explicaremos cómo continuar.</p>
+</section>
+
+<section class="contenido registro-contenido" aria-labelledby="titulo-recuperar">
+  <div class="panel-registro">
+    <h2 id="titulo-recuperar">Recuperación de acceso</h2>
+    <form [formGroup]="formulario" (ngSubmit)="recuperar()" novalidate>
+      <label for="correoRecuperar" class="form-label fw-semibold">Correo electrónico</label>
+      <input id="correoRecuperar" type="email" class="form-control" formControlName="correo"
+             placeholder="nombre@ejemplo.cl" autocomplete="email" [class.is-invalid]="invalido()">
+      <div *ngIf="invalido()" class="text-danger small mt-1">
+        <ng-container *ngIf="formulario.controls.correo.hasError('required'); else formato">
+          Escribe tu correo electrónico.
+        </ng-container>
+        <ng-template #formato>Ingresa un correo con formato válido.</ng-template>
+      </div>
+      <button type="submit" class="btn btn-warning fw-bold mt-4">Enviar instrucciones</button>
+    </form>
+    <div class="estado-formulario mt-4" [class.exito]="enviado" role="status" aria-live="polite">
+      {{ mensaje }}
+    </div>
+  </div>
+</section>

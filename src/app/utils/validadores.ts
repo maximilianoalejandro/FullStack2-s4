@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { esDomingo, hoyISO } from './fechas';
 
 // Validadores del formulario de registro. Cada uno ignora el valor vacío:
 // de eso se encarga Validators.required en cada control.
@@ -53,4 +54,32 @@ export const edadMinima13: ValidatorFn = (control: AbstractControl): ValidationE
   if (aunNoCumple) edad -= 1;
 
   return edad >= 13 ? null : { edadMinima: true };
+};
+
+/** Control: no acepta un texto formado solo por espacios. */
+export const sinSoloEspacios: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = String(control.value ?? '');
+  return valor.length > 0 && valor.trim().length === 0 ? { soloEspacios: true } : null;
+};
+
+/** Control: teléfono opcional con 8 a 15 dígitos; admite +, espacios y guiones. */
+export const telefonoValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = String(control.value ?? '').trim();
+  if (!valor) return null;
+  const digitos = valor.replace(/[\s-]/g, '');
+  return /^\+?\d{8,15}$/.test(digitos) ? null : { telefonoInvalido: true };
+};
+
+/** Control: la fecha no puede ser anterior a hoy. */
+export const fechaNoPasada: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = String(control.value ?? '');
+  if (!valor) return null;
+  return valor < hoyISO() ? { fechaPasada: true } : null;
+};
+
+/** Control: no se atiende los domingos. */
+export const diaHabil: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = String(control.value ?? '');
+  if (!valor) return null;
+  return esDomingo(valor) ? { domingo: true } : null;
 };
