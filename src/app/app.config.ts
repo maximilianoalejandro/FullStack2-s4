@@ -6,6 +6,7 @@ import {
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 
+/** Configuración global de la aplicación: rutas, detección de cambios y desplazamiento a anclas. */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 
+/** Pie de página compartido por todas las pantallas. */
 @Component({
   imports: [],
   selector: 'app-pie',
