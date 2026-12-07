@@ -12,6 +12,16 @@
       </button>
       <p *ngIf="mostrarConsejo" class="consejo-dom">{{ consejo }}</p>
     </div>
+    <!-- Clima actual (API externa Open-Meteo) -->
+    <div class="clima-tarjeta" aria-live="polite">
+      <strong>Clima en Santiago</strong>
+      <span *ngIf="cargandoClima()">Consultando…</span>
+      <span *ngIf="clima() && !cargandoClima()">{{ clima()!.temperatura | number: '1.0-1' }} {{ clima()!.unidad }} · {{ clima()!.fecha | date: 'dd-MM-yyyy HH:mm' }}</span>
+      <span *ngIf="errorClima() && !cargandoClima()">
+        {{ errorClima() }}
+        <button class="btn btn-sm btn-outline-light ms-2" type="button" (click)="cargarClima()">Reintentar</button>
+      </span>
+    </div>
   </div>
   <div class="hero-figura" aria-hidden="true">🏥</div>
 </section>

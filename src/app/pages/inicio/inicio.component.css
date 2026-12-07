@@ -1,0 +1,13 @@
+﻿
+/* Tarjeta del clima actual en la bienvenida */
+.clima-tarjeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+}
